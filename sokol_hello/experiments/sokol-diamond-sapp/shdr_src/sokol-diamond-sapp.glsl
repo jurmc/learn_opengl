@@ -22,9 +22,11 @@ in vec4 color;
 in vec2 uv;
 out vec4 frag_color;
 
+#define DIAMOND_COLOR vec3(0.95, 0.06, 0.87)
+
 void main() {
-    frag_color = color;
+    frag_color = vec4(DIAMOND_COLOR, 1.0);
 }
 #pragma sokol @end
 
-#pragma sokol @program sokol_template vs fs
+#pragma sokol @program sokol_diamond vs fs

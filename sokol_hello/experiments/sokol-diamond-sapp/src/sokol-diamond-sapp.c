@@ -7,7 +7,7 @@
 #include "sokol_glue.h"
 #define VECMATH_GENERICS
 #include "vecmath.h"
-#include "sokol-template-sapp.glsl.h"
+#include "sokol-diamond-sapp.glsl.h"
 
 static struct {
     sg_pass_action pass_action;
@@ -33,7 +33,7 @@ static void init(void) {
     });
 
     // create an index buffer for the cube
-    uint16_t indices[] = { 0, 1, 2 };
+    uint16_t indices[] = { 0, 1, 1, 2, 2, 0 };
     state.bind.index_buffer = sg_make_buffer(&(sg_buffer_desc){
         .usage.index_buffer = true,
         .data = SG_RANGE(indices),
@@ -41,24 +41,25 @@ static void init(void) {
     });
 
     // a shader
-    sg_shader shd = sg_make_shader(sokol_template_shader_desc(sg_query_backend()));
+    sg_shader shd = sg_make_shader(sokol_diamond_shader_desc(sg_query_backend()));
 
     // a pipeline state object
     state.pip = sg_make_pipeline(&(sg_pipeline_desc){
         .layout = {
             .attrs = {
-                [ATTR_sokol_template_pos].format = SG_VERTEXFORMAT_FLOAT3,
-                [ATTR_sokol_template_color0].format = SG_VERTEXFORMAT_FLOAT4
+                [ATTR_sokol_diamond_pos].format = SG_VERTEXFORMAT_FLOAT3,
+                [ATTR_sokol_diamond_color0].format = SG_VERTEXFORMAT_FLOAT4
             }
         },
         .shader = shd,
         .index_type = SG_INDEXTYPE_UINT16,
+        .primitive_type = SG_PRIMITIVETYPE_LINES,
         .cull_mode = SG_CULLMODE_NONE,
         .depth = {
             .compare = SG_COMPAREFUNC_LESS_EQUAL,
             .write_enabled = true
         },
-        .label = "sokol-template-sapp"
+        .label = "sokol-diamond-sapp"
     });
 
     // default pass action
@@ -71,7 +72,7 @@ static void frame(void) {
     sg_begin_pass(&(sg_pass) { .action = state.pass_action, .swapchain = sglue_swapchain() });
     sg_apply_pipeline(state.pip);
     sg_apply_bindings(&state.bind);
-    sg_draw(0, 3, 1);
+    sg_draw(0, 6, 1);
     sg_end_pass();
     sg_commit();
 }
@@ -96,7 +97,7 @@ sapp_desc sokol_main(int argc, char* argv[]) {
         .width = 800,
         .height = 600,
         .sample_count = 4,
-        .window_title = "sokol-template-sapp",
+        .window_title = "sokol-diamond-sapp",
         .icon.sokol_default = true,
         .logger.func = slog_func,
     };
