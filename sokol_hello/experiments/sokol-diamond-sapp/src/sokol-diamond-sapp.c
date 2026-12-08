@@ -1,3 +1,5 @@
+#include "diamond.h"
+
 #define SOKOL_IMPL
 #define SOKOL_GLCORE
 
@@ -22,14 +24,14 @@ static void init(void) {
     });
 
     float vertices[] = {
-        // pos                 // color
-        -0.5f, -0.5f, 0.5f,  1.0f, 0.0f, 0.0f, 1.0f,
-         0.5f, -0.5f, 0.5f,  0.0f, 1.0f, 0.0f, 1.0f,
-         0.0f,  0.5f, 0.5f,  0.0f, 0.0f, 1.0f, 1.0f,
+        // pos
+        -0.5f, -0.5f, 0.5f,
+         0.5f, -0.5f, 0.5f,
+         0.0f,  0.5f, 0.5f,
     };
     state.bind.vertex_buffers[0] = sg_make_buffer(&(sg_buffer_desc){
         .data = SG_RANGE(vertices),
-        .label = "triangle-vertices"
+        .label = "diamond-vertices"
     });
 
     // create an index buffer for the cube
@@ -37,7 +39,7 @@ static void init(void) {
     state.bind.index_buffer = sg_make_buffer(&(sg_buffer_desc){
         .usage.index_buffer = true,
         .data = SG_RANGE(indices),
-        .label = "triangle-indices"
+        .label = "diamond-indices"
     });
 
     // a shader
@@ -47,8 +49,7 @@ static void init(void) {
     state.pip = sg_make_pipeline(&(sg_pipeline_desc){
         .layout = {
             .attrs = {
-                [ATTR_sokol_diamond_pos].format = SG_VERTEXFORMAT_FLOAT3,
-                [ATTR_sokol_diamond_color0].format = SG_VERTEXFORMAT_FLOAT4
+                [ATTR_sokol_diamond_pos].format = SG_VERTEXFORMAT_FLOAT3
             }
         },
         .shader = shd,
