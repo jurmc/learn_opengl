@@ -8,6 +8,7 @@
 #include "sokol_log.h"
 #include "sokol_glue.h"
 #define VECMATH_GENERICS
+#define VECMATH_IMPLEMENTATION
 #include "vecmath.h"
 #include "sokol-diamond-sapp.glsl.h"
 
@@ -17,28 +18,38 @@ static struct {
     sg_bindings bind;
 } state;
 
+diamond_t diamond;
+
 static void init(void) {
+    gen_diamond(&diamond);
+
     sg_setup(&(sg_desc){
         .environment = sglue_environment(),
         .logger.func = slog_func,
     });
 
-    float vertices[] = {
-        // pos
-        -0.5f, -0.5f, 0.5f,
-         0.5f, -0.5f, 0.5f,
-         0.0f,  0.5f, 0.5f,
-    };
+//    float vertices[] = {
+//        // pos
+//        -0.5f, -0.5f, 0.5f,
+//         0.5f, -0.5f, 0.5f,
+//         0.0f,  0.5f, 0.5f,
+//    };
     state.bind.vertex_buffers[0] = sg_make_buffer(&(sg_buffer_desc){
-        .data = SG_RANGE(vertices),
-        .label = "diamond-vertices"
+        .size = diamond.v_size,
+        .data = {.ptr = diamond.vertices,
+                 .size = diamond.v_size
+                 },
     });
 
     // create an index buffer for the cube
     uint16_t indices[] = { 0, 1, 1, 2, 2, 0 };
     state.bind.index_buffer = sg_make_buffer(&(sg_buffer_desc){
         .usage.index_buffer = true,
-        .data = SG_RANGE(indices),
+        .size = diamond.i_size,
+        .data = {
+            .ptr = diamond.indices,
+            .size = diamond.i_size,
+        },
         .label = "diamond-indices"
     });
 
@@ -73,7 +84,7 @@ static void frame(void) {
     sg_begin_pass(&(sg_pass) { .action = state.pass_action, .swapchain = sglue_swapchain() });
     sg_apply_pipeline(state.pip);
     sg_apply_bindings(&state.bind);
-    sg_draw(0, 6, 1);
+    sg_draw(0, diamond.num_indices, 1);
     sg_end_pass();
     sg_commit();
 }
