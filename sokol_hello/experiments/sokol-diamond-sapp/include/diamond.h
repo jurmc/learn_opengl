@@ -1,11 +1,13 @@
+#include <stddef.h>
+#include <stdint.h>
+
 typedef struct diamond_s {
-    unsigned int num_vertices;
-    unsigned int v_size;
-    unsigned int num_indices;
-    unsigned int i_size;
-    unsigned int num_polygons;
     float *vertices;
-    unsigned int *indices;
+    size_t vertices_num;
+    size_t vertices_size;
+    uint16_t *indices;
+    size_t indices_num;
+    size_t indices_size;
 } diamond_t;
 
 void gen_diamond(diamond_t* d);

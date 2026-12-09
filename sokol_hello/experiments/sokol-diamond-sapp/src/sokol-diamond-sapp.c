@@ -28,29 +28,15 @@ static void init(void) {
         .logger.func = slog_func,
     });
 
-//    float vertices[] = {
-//        // pos
-//        -0.5f, -0.5f, 0.5f,
-//         0.5f, -0.5f, 0.5f,
-//         0.0f,  0.5f, 0.5f,
-//    };
     state.bind.vertex_buffers[0] = sg_make_buffer(&(sg_buffer_desc){
-        .size = diamond.v_size,
-        .data = {.ptr = diamond.vertices,
-                 .size = diamond.v_size
-                 },
+        .data = {.ptr  = diamond.vertices, .size = diamond.vertices_size},
+        .label = "diamond-vertices",
     });
 
-    // create an index buffer for the cube
-    uint16_t indices[] = { 0, 1, 1, 2, 2, 0 };
     state.bind.index_buffer = sg_make_buffer(&(sg_buffer_desc){
         .usage.index_buffer = true,
-        .size = diamond.i_size,
-        .data = {
-            .ptr = diamond.indices,
-            .size = diamond.i_size,
-        },
-        .label = "diamond-indices"
+        .data = {.ptr = diamond.indices, .size = diamond.indices_size},
+        .label = "diamond-indices",
     });
 
     // a shader
@@ -84,7 +70,7 @@ static void frame(void) {
     sg_begin_pass(&(sg_pass) { .action = state.pass_action, .swapchain = sglue_swapchain() });
     sg_apply_pipeline(state.pip);
     sg_apply_bindings(&state.bind);
-    sg_draw(0, diamond.num_indices, 1);
+    sg_draw(0, diamond.indices_num, 1);
     sg_end_pass();
     sg_commit();
 }

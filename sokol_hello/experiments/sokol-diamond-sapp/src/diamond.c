@@ -1,34 +1,41 @@
 #include "diamond.h"
+#include "sokol_gfx.h"
+
+#include <stdint.h>
 
 #define VECMATH_GENERICS
 #include "vecmath.h"
 
 #define NUM_VERTICES 10
-#define NUM_INDICES (NUM_VERTICES/2)
-#define NUM_POLYGONS (NUM_INDICES/2)
 
 void gen_diamond(diamond_t* d) {
     static float v[NUM_VERTICES*3];
-    static unsigned int i[NUM_INDICES*2];
+    static uint16_t i[NUM_VERTICES*2];
 
-    for (int a = 0; a < NUM_VERTICES; ++a) {
-       v[a*3]   = vm_cos((float)a); 
-       v[a*3+1] = vm_sin((float)a);
-       v[a*3+2] = 0.0f;
+    float angle_beg = 0.0;
+    float angle_end = 360.0;
+    float angle_step = (angle_end-angle_beg)/NUM_VERTICES;
 
+    int idx = 0;
+    for (float a = angle_beg; a < angle_end; a += angle_step) {
+        v[idx*3]   = cos(vm_radians(a));
+        v[idx*3+1] = sin(vm_radians(a));
+        v[idx*3+2] = 0.0;
+
+        ++idx;
     }
 
-    for (int a = 0; a < NUM_INDICES; ++a) {
-        i[a*2] = a;
-        i[a*2+1] = a+1;
+    idx = 0;
+    for (idx = 0; idx < NUM_VERTICES; ++idx) {
+        i[2*idx] = idx;
+        i[2*idx+1] = idx+1;
     }
-    i[NUM_INDICES-1] = 0;
+    i[NUM_VERTICES*2-1] = 0;
 
-    d->num_vertices = NUM_VERTICES;
-    d->v_size = sizeof(float) * NUM_VERTICES*3;
-    d->num_indices = NUM_INDICES;
-    d->i_size = sizeof(unsigned int) * NUM_INDICES*2;
-    d->num_polygons = NUM_POLYGONS; 
     d->vertices = v;
+    d->vertices_num = NUM_VERTICES;
+    d->vertices_size = sizeof(float) * NUM_VERTICES * 3;
     d->indices = i;
+    d->indices_num = NUM_VERTICES * 2;
+    d->indices_size = sizeof(uint16_t) * NUM_VERTICES * 2;
 }
