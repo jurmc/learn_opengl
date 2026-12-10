@@ -1,15 +1,15 @@
 #include "diamond.h"
 
+#define VECMATH_GENERICS
+#define VECMATH_IMPLEMENTATION
+#include "vecmath.h"
+
 #define SOKOL_IMPL
 #define SOKOL_GLCORE
-
 #include "sokol_app.h"
 #include "sokol_gfx.h"
 #include "sokol_log.h"
 #include "sokol_glue.h"
-#define VECMATH_GENERICS
-#define VECMATH_IMPLEMENTATION
-#include "vecmath.h"
 #include "sokol-diamond-sapp.glsl.h"
 
 static struct {
@@ -67,9 +67,20 @@ static void init(void) {
 }
 
 static void frame(void) {
+    // rotation
+    static float time = 0;
+    time += (float)(sapp_frame_duration());
+    const mat44_t rot_x = mat44_rotation_x(time/3.0);
+    const mat44_t rot_y = mat44_rotation_y(time/6.0);
+    const mat44_t rot = vm_mul(rot_x, rot_y);
+    const vs_params_t vs_params = {
+        .rot = rot,
+    };
+
     sg_begin_pass(&(sg_pass) { .action = state.pass_action, .swapchain = sglue_swapchain() });
     sg_apply_pipeline(state.pip);
     sg_apply_bindings(&state.bind);
+    sg_apply_uniforms(UB_vs_params, &SG_RANGE(vs_params));
     sg_draw(0, diamond.indices_num, 1);
     sg_end_pass();
     sg_commit();

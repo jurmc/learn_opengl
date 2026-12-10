@@ -1,7 +1,10 @@
-//------------------------------------------------------------------------------
-#pragma sokol @ctype mat4 mat44_t
+@ctype mat4 mat44_t
 
-#pragma sokol @vs vs
+@vs vs
+layout(binding=0) uniform vs_params {
+    mat4 rot;
+};
+
 in vec4 pos;
 in vec4 color0;
 in vec2 texcoord0;
@@ -10,7 +13,7 @@ out vec4 color;
 out vec2 uv;
 
 void main() {
-    gl_Position = pos;
+    gl_Position = rot * pos;
     color = color0;
     uv = texcoord0 * 3.0;
 }
